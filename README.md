@@ -86,6 +86,11 @@ the page renders fully static (no fades, no ambient glow, no scroll-linked tilt)
 
 - `VITE_SITE_URL` — absolute site origin (e.g. `https://chartlog.app`). Social
   crawlers reject relative `og:image` URLs, so set this for production builds.
+
+The build prerenders to static HTML (`dist/client/index.html`) — there are no
+server functions, so any static host will serve it. `vercel.json` points Vercel
+at `dist/client`; without that it serves `dist/`, finds no `index.html` and
+404s.
 - ChartLog is not downloaded from this site. It ships with a yearly BullBearz
   membership, so both CTAs point at the member area — see `src/data/links.ts`,
   where `BULLBEARZ_ORIGIN` is still a placeholder.
