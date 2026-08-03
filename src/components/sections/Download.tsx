@@ -2,13 +2,11 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Reveal } from '#/components/motion/Reveal'
 import { Section } from '#/components/ui/Section'
 import { Button, Kicker, Lead, SectionHeading } from '#/components/ui/primitives'
-
-/** TODO: point at the real installer (e.g. a GitHub Releases asset). */
-const INSTALLER_URL = '/ChartLog-Setup.exe'
+import { JOIN_URL, MEMBER_DOWNLOAD_URL } from '#/data/links'
 
 const requirements = [
   { label: 'Windows 10 / 11', detail: '64-bit' },
-  { label: 'Works offline', detail: 'No account or internet needed' },
+  { label: 'Works offline', detail: 'Runs with no internet once installed' },
   { label: 'Local AI (optional)', detail: 'NVIDIA/AMD GPU · 4–24 GB VRAM tiers' },
   { label: 'Cloud AI (optional)', detail: 'Bring your own API key' },
 ]
@@ -34,16 +32,20 @@ export function Download() {
             <Kicker>Get ChartLog</Kicker>
             <SectionHeading>Your journal. Your machine. Your edge.</SectionHeading>
             <Lead className="mx-auto">
-              Free download for Windows. Installs in seconds, no account required.
+              Included with every yearly BullBearz membership. Members download it
+              from their account — it installs in seconds.
             </Lead>
 
             <div className="mt-6 flex flex-wrap justify-center gap-3.5">
-              <Button href={INSTALLER_URL} size="lg">
-                ⬇ Download ChartLog for Windows
+              <Button href={JOIN_URL} size="lg">
+                Join BullBearz Yearly
+              </Button>
+              <Button href={MEMBER_DOWNLOAD_URL} size="lg" variant="ghost">
+                ⬇ Member download
               </Button>
             </div>
             <p className="mt-2.5 text-[13px] text-muted">
-              Version 0.1 · ~15 MB installer
+              Version 0.1 · ~5.5 MB installer
             </p>
 
             <div className="mt-7 flex flex-wrap justify-center gap-6 text-[13.5px] text-muted">

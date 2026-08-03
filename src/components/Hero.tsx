@@ -86,7 +86,7 @@ export function Hero() {
           </motion.div>
 
           <motion.p variants={rise} className="text-[13px] text-muted">
-            Free · Windows 10/11 · No account, no cloud, no subscription.{' '}
+            Included with BullBearz · Windows 10/11 · No cloud, no telemetry.{' '}
             <b className="text-ink">Optional</b> local AI runs on your GPU.
           </motion.p>
         </motion.div>

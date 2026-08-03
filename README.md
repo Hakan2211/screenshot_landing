@@ -86,5 +86,6 @@ the page renders fully static (no fades, no ambient glow, no scroll-linked tilt)
 
 - `VITE_SITE_URL` — absolute site origin (e.g. `https://chartlog.app`). Social
   crawlers reject relative `og:image` URLs, so set this for production builds.
-- The download button URL is `INSTALLER_URL` in
-  `src/components/sections/Download.tsx` — currently a placeholder.
+- ChartLog is not downloaded from this site. It ships with a yearly BullBearz
+  membership, so both CTAs point at the member area — see `src/data/links.ts`,
+  where `BULLBEARZ_ORIGIN` is still a placeholder.

@@ -1,6 +1,7 @@
 import { Reveal, RevealGroup, RevealItem } from '#/components/motion/Reveal'
 import { Section } from '#/components/ui/Section'
 import { Button, Kicker, Lead, SectionHeading } from '#/components/ui/primitives'
+import { JOIN_URL, MEMBER_DOWNLOAD_URL } from '#/data/links'
 
 const included = [
   'Every feature on this page',
@@ -11,18 +12,18 @@ const included = [
   'Future updates',
 ]
 
-const notCharged = [
+const questions = [
   {
-    q: 'Why is it free?',
-    a: 'There is no server to pay for. ChartLog runs entirely on your machine, so a second user costs us nothing. Charging rent for software that uses none of our resources would be hard to justify.',
+    q: 'How do I get it?',
+    a: 'Join BullBearz on the yearly plan. ChartLog then appears as a download inside your member account — sign in, click once, install. Nothing to buy separately and no licence key to keep track of.',
   },
   {
-    q: 'What about the AI?',
-    a: 'The local models are free and open weights. You download one once and run it on your own GPU. If you would rather use a cloud model, you bring your own API key and pay that provider directly, never us.',
+    q: 'What if I leave BullBearz?',
+    a: 'ChartLog keeps working. There is no licence check and the app never phones home — your membership gets you the download, not permission to run it. Your journal is a SQLite file on your own disk and it stays yours whatever happens to your membership.',
   },
   {
-    q: 'Is there a catch?',
-    a: 'No account, no telemetry, no upsell screen, no feature held back for a paid tier. Your journal is a SQLite file on your disk. If ChartLog disappeared tomorrow, your data would still open.',
+    q: 'Why is it not sold on its own?',
+    a: 'ChartLog runs entirely on your machine, so it earns us nothing to run and nothing to support at scale. It exists to make BullBearz members better traders, which is worth more to us than a second checkout page.',
   },
 ]
 
@@ -31,9 +32,10 @@ export function Pricing() {
     <Section id="pricing">
       <Reveal className="text-center">
         <Kicker>Pricing</Kicker>
-        <SectionHeading>Free, and here is why that is not a trick</SectionHeading>
+        <SectionHeading>Included with your BullBearz membership</SectionHeading>
         <Lead className="mx-auto">
-          One tier. Everything in it. No account to create and no card to enter.
+          ChartLog is not sold separately. Every yearly BullBearz member gets the
+          whole application, at no extra cost.
         </Lead>
       </Reveal>
 
@@ -44,13 +46,13 @@ export function Pricing() {
               ChartLog for Windows
             </div>
             <div className="mt-4 flex items-baseline gap-2.5">
-              <span className="text-[64px] font-extrabold leading-none tracking-[-0.04em]">
-                $0
+              <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em]">
+                Included
               </span>
-              <span className="text-[15px] text-muted">forever</span>
             </div>
             <p className="mt-3 text-sm text-muted">
-              Not a trial. Not a freemium tier. The whole application.
+              With BullBearz Yearly — $999/year. Not a trial, not a cut-down
+              edition: the whole application.
             </p>
 
             <ul className="mt-7 grid list-none gap-2.5 p-0">
@@ -68,18 +70,27 @@ export function Pricing() {
             </ul>
 
             <div className="mt-8 pt-1">
-              <Button href="#download" size="lg" className="w-full">
-                ⬇ Download for Windows
+              <Button href={JOIN_URL} size="lg" className="w-full">
+                Join BullBearz Yearly
               </Button>
               <p className="mt-3 text-center text-[12.5px] text-muted">
-                Version 0.1 · ~15 MB · Windows 10 and 11
+                Already a member?{' '}
+                <a
+                  href={MEMBER_DOWNLOAD_URL}
+                  className="font-semibold text-profit underline underline-offset-2"
+                >
+                  Sign in to download
+                </a>
+              </p>
+              <p className="mt-2 text-center text-[12.5px] text-muted">
+                Version 0.1 · ~5.5 MB · Windows 10 and 11
               </p>
             </div>
           </div>
         </Reveal>
 
         <RevealGroup className="grid gap-5 sm:grid-cols-1" stagger={0.09} delay={0.08}>
-          {notCharged.map((item) => (
+          {questions.map((item) => (
             <RevealItem key={item.q}>
               <div className="h-full rounded-[var(--radius-frame)] border border-line bg-card p-7">
                 <h3 className="mb-2.5 text-[17px] font-bold tracking-[-0.01em]">
