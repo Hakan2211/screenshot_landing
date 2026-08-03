@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChartLog — The screenshot-first trading journal with a local AI coach</title>
+<meta name="description" content="ChartLog is a Windows trading journal for day traders. Capture chart screenshots in one keystroke, import your broker CSVs, find your edge with deep analytics, and get coached by an AI that runs 100% on your own machine." />
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-2: #0f172a;
+    --card: #111c31;
+    --card-2: #16233c;
+    --border: #22314e;
+    --text: #e6edf7;
+    --muted: #94a6c0;
+    --primary: #059669;
+    --primary-2: #047857;
+    --primary-soft: rgba(5, 150, 105, 0.14);
+    --profit: #34d399;
+    --loss: #f87171;
+    --radius: 14px;
+    --maxw: 1120px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Nav ---------- */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(11, 17, 32, 0.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  .brand .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    display: grid; place-items: center; color: #fff;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  }
+  .brand .logo svg { width: 19px; height: 19px; }
+  nav.links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--muted); }
+  nav.links a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    border: 1px solid transparent; cursor: pointer; transition: all .15s ease;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 18px rgba(5,150,105,.35); }
+  .btn-primary:hover { background: #0aa672; transform: translateY(-1px); }
+  .btn-ghost { border-color: var(--border); color: var(--text); background: rgba(255,255,255,0.02); }
+  .btn-ghost:hover { border-color: var(--muted); }
+  .btn-lg { padding: 14px 28px; font-size: 16px; border-radius: 12px; }
+  .nav .btn { padding: 8px 16px; font-size: 14px; }
+  @media (max-width: 860px) { nav.links { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; padding: 88px 0 40px; text-align: center; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -40% -20% auto;  height: 130%;
+    background:
+      radial-gradient(600px 300px at 50% 0%, rgba(5,150,105,0.16), transparent 70%),
+      radial-gradient(900px 500px at 80% 10%, rgba(56,189,248,0.06), transparent 70%);
+    pointer-events: none;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--profit);
+    background: var(--primary-soft); border: 1px solid rgba(5,150,105,.35);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 5.4vw, 58px); line-height: 1.08; letter-spacing: -0.03em;
+    font-weight: 800; max-width: 850px; margin: 0 auto 20px;
+  }
+  .hero h1 em { font-style: normal; color: var(--profit); }
+  .hero p.sub { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0 auto 32px; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .cta-note { font-size: 13px; color: var(--muted); }
+  .cta-note b { color: var(--text); }
+
+  /* ---------- Screenshot frames ---------- */
+  .shot {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--card); overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .shot .bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg-2);
+  }
+  .shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: #2c3d5e; display: block; }
+  .shot .bar i:first-child { background: #3c4f75; }
+  .shot .body { position: relative; aspect-ratio: 16 / 10; background: var(--bg-2); }
+  .shot .body img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .shot .body.ph::after {
+    content: "Screenshot slot: " attr(data-file);
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: .02em;
+    background:
+      repeating-linear-gradient(45deg, transparent 0 22px, rgba(255,255,255,0.018) 22px 44px);
+  }
+  .hero .shot { max-width: 980px; margin: 52px auto 0; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 96px 0; }
+  section.alt { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .kicker { color: var(--profit); font-weight: 700; text-transform: uppercase; font-size: 12.5px; letter-spacing: .12em; margin-bottom: 12px; }
+  h2 { font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 16px; font-weight: 800; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 640px; }
+  .center { text-align: center; }
+  .center .lead { margin: 0 auto; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+  .split.flip { grid-template-columns: 1.15fr 1fr; }
+  .split.flip .copy { order: 2; }
+  .split.flip .media { order: 1; }
+  @media (max-width: 900px) {
+    .split, .split.flip { grid-template-columns: 1fr; gap: 32px; }
+    .split.flip .copy { order: 1; } .split.flip .media { order: 2; }
+  }
+  ul.feat { list-style: none; margin-top: 22px; display: grid; gap: 12px; }
+  ul.feat li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: #c3d0e4; }
+  ul.feat li b { color: var(--text); }
+  ul.feat .tick {
+    flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px;
+    background: var(--primary-soft); color: var(--profit);
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  }
+  .kbd {
+    font-family: Consolas, monospace; font-size: 12.5px; color: var(--text);
+    background: var(--card-2); border: 1px solid var(--border); border-bottom-width: 2px;
+    padding: 1px 7px; border-radius: 6px; white-space: nowrap;
+  }
+
+  /* ---------- Card grids ---------- */
+  .grid { display: grid; gap: 20px; margin-top: 44px; }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 900px) { .grid.cols-3 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .grid.cols-3, .grid.cols-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 26px;
+  }
+  .card .ico {
+    width: 42px; height: 42px; border-radius: 12px; margin-bottom: 16px;
+    background: var(--primary-soft); color: var(--profit);
+    display: grid; place-items: center; font-size: 20px;
+  }
+  .card h3 { font-size: 17px; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .card p { font-size: 14px; color: var(--muted); }
+  .card .shot { margin-top: 18px; box-shadow: none; }
+
+  /* ---------- Full feature list ---------- */
+  .featlist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 28px; margin-top: 40px; }
+  @media (max-width: 900px) { .featlist { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) { .featlist { grid-template-columns: 1fr; } }
+  .featlist div { display: flex; gap: 10px; font-size: 14px; color: #c3d0e4; align-items: flex-start; }
+  .featlist div::before { content: "✓"; color: var(--profit); font-weight: 800; flex: none; }
+  .featlist .grp { grid-column: 1 / -1; margin-top: 18px; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; }
+  .featlist .grp::before { content: none; }
+
+  /* ---------- Download ---------- */
+  .dl-box {
+    margin-top: 44px; padding: 44px; border-radius: 20px; text-align: center;
+    background: linear-gradient(160deg, var(--card-2), var(--card));
+    border: 1px solid rgba(5,150,105,.35);
+    box-shadow: 0 0 80px rgba(5,150,105,.10) inset;
+  }
+  .req { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-top: 26px; font-size: 13.5px; color: var(--muted); }
+  .req span b { color: var(--text); display: block; font-size: 14px; }
+
+  footer { border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 13.5px; }
+  .foot-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M9 8H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2M15 3v18M15 6h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2"/></svg>
+      </span>
+      ChartLog
+    </a>
+    <nav class="links">
+      <a href="#capture">Capture</a>
+      <a href="#journal">Journal</a>
+      <a href="#import">Import</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#ai">Local AI</a>
+      <a href="#coaching">Coaching</a>
+      <a href="#features">All features</a>
+    </nav>
+    <a class="btn btn-primary" href="#download">Download</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="pill">● 100% local · Your data never leaves your machine</div>
+    <h1>The screenshot-first trading journal<br />with an <em>AI coach on your own GPU</em></h1>
+    <p class="sub">Capture the chart the moment it matters — one keystroke. Tag it later, import your broker fills, and let ChartLog show you exactly where your edge is and where it leaks.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="#download">⬇&nbsp; Download for Windows</a>
+      <a class="btn btn-ghost btn-lg" href="#features">See every feature</a>
+    </div>
+    <div class="cta-note">Free · Windows 10/11 · No account, no cloud, no subscription. <b>Optional</b> local AI runs on your GPU.</div>
+
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body ph" data-file="assets/shots/hero-dashboard.png">
+        <img src="assets/shots/hero-dashboard.png" alt="ChartLog dashboard: stat cards, equity curve with drawdown overlay, P&L by ticker and setup" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CAPTURE ================= -->
+<section id="capture">
+  <div class="wrap split">
+    <div class="copy">
+      <div class="kicker">Capture</div>
+      <h2>Save the chart in one keystroke.<br />Tag it later.</h2>
+      <p class="lead">Mid-trade is no time for paperwork. ChartLog gets the screenshot out of your way instantly — everything lands in an Inbox you sort when the market closes.</p>
+      <ul class="feat">
+        <li><span class="tick">✓</span><span><b>Global hotkey</b> — press <span class="kbd">Ctrl+Alt+J</span> anywhere (even inside DAS Trader) and the clipboard chart is saved silently.</span></li>
+        <li><span class="tick">✓</span><span><b>Paste, drag &amp; drop, or watch a folder</b> — <span class="kbd">Ctrl+V</span> into the app, drop image files from Explorer, or point ChartLog at a folder it auto-imports from.</span></li>
+        <li><span class="tick">✓</span><span><b>Auto ticker detection</b> — ChartLog reads the ticker from your trading platform's window title and pre-tags the capture.</span></li>
+        <li><span class="tick">✓</span><span><b>One-click promote</b> — turn inbox screenshots into a trade or a multi-timeframe bundle by dragging them onto each other.</span></li>
+      </ul>
+    </div>
+    <div class="media">
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body ph" data-file="assets/shots/inbox.png">
+          <img src="assets/shots/inbox.png" alt="ChartLog inbox: captured chart screenshots with ticker tags and AI extraction chips" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JOURNAL / LOG ================= -->
+<section class="alt" id="journal">
+  <div class="wrap split flip">
+    <div class="copy">
+      <div class="kicker">Log</div>
+      <h2>A journal that looks like your trading, not a spreadsheet</h2>
+      <p class="lead">Every trade carries its screenshots, P&L, R-multiple, setup, tags, mistakes and notes — browsable by day, week or month, and filterable by anything.</p>
+      <ul class="feat">
+        <li><span class="tick">✓</span><span><b>Trade cards grouped by day</b> with daily P&L totals, cover chart, and momentum context (float, market cap, % gain, cycle, country).</span></li>
+        <li><span class="tick">✓</span><span><b>Spreadsheet view</b> — sortable, inline-editable table with bulk actions, column presets, pagination and one-click CSV export.</span></li>
+        <li><span class="tick">✓</span><span><b>P&L calendar</b> — a month heatmap colored by profit intensity, with monthly stats and goal-hit dots on winning-process days.</span></li>
+        <li><span class="tick">✓</span><span><b>Bundles, Ideas, Watchlists &amp; Themes</b> — stack multi-timeframe charts, track theses on tickers you didn't trade, and plan tomorrow.</span></li>
+        <li><span class="tick">✓</span><span><b>Full-screen lightbox</b> with keyboard navigation, timeframe tags (1m–Weekly) and a filmstrip slider.</span></li>
+      </ul>
+    </div>
+    <div class="media">
+      <div class="shot" style="margin-bottom:18px">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body ph" data-file="assets/shots/journal.png">
+          <img src="assets/shots/journal.png" alt="ChartLog journal: trade cards grouped by day with P&L" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+        </div>
+      </div>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body ph" data-file="assets/shots/calendar.png">
+          <img src="assets/shots/calendar.png" alt="ChartLog P&L calendar heatmap" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IMPORT ================= -->
+<section id="import">
+  <div class="wrap split">
+    <div class="copy">
+      <div class="kicker">Import</div>
+      <h2>Your broker's CSV, imported right</h2>
+      <p class="lead">A three-step wizard turns raw fills into clean round-turn trades — scale-ins, flips and partial exits included. Re-import the same file and nothing duplicates.</p>
+      <ul class="feat">
+        <li><span class="tick">✓</span><span><b>DAS Trader fills</b> — built-in preset; multi-fill orders are aggregated with average-cost P&L per round-turn.</span></li>
+        <li><span class="tick">✓</span><span><b>DAS Tickets with fees</b> — commissions and ECN/route fees import straight onto each trade.</span></li>
+        <li><span class="tick">✓</span><span><b>Tradervue &amp; closed-trade exports</b> — one-row-per-trade files are detected automatically.</span></li>
+        <li><span class="tick">✓</span><span><b>Custom column mapping</b> — map any CSV once, save it as a preset. Preview exactly what will be created before committing.</span></li>
+        <li><span class="tick">✓</span><span><b>Honest edge cases</b> — open positions are flagged, never mangled; duplicate fills are skipped by hash.</span></li>
+      </ul>
+    </div>
+    <div class="media">
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body ph" data-file="assets/shots/import.png">
+          <img src="assets/shots/import.png" alt="ChartLog CSV import wizard: column mapping and preview of trades to be created" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYTICS ================= -->
+<section class="alt" id="analytics">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker">Analytics</div>
+      <h2>Find the edge. Name the leak.</h2>
+      <p class="lead">Every number is computed from your actual trades, after costs. Slice performance by the dimensions that matter to momentum traders — not just win rate.</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>📊 Dashboard</h3>
+        <p>Net P&L, win rate, profit factor, expectancy, avg R and period-over-period deltas. Equity curve with drawdown overlay, P&L by ticker and by setup, goal tiles and AI insight cards.</p>
+        <div class="shot"><div class="body ph" data-file="assets/shots/dashboard-performance.png">
+          <img src="assets/shots/dashboard-performance.png" alt="Dashboard performance tab: P&L bucketed by market cap" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" /></div></div>
+      </div>
+      <div class="card">
+        <h3>📑 Reports</h3>
+        <p>The deep-analysis surface: overview, day &amp; time breakdowns, win-vs-loss day anatomy, drawdown analysis, side-by-side comparisons and tag breakdowns — every report linkable.</p>
+        <div class="shot"><div class="body ph" data-file="assets/shots/reports.png">
+          <img src="assets/shots/reports.png" alt="ChartLog reports: drawdown and comparison analytics" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" /></div></div>
+      </div>
+    </div>
+    <div class="grid cols-3">
+      <div class="card"><div class="ico">🧭</div><h3>8 edge dimensions</h3><p>Bucket P&L, win rate and expectancy by cycle, market cap, float, % gain, country, side, day of week and time of day. Field-less trades pool honestly into "Untagged".</p></div>
+      <div class="card"><div class="ico">📉</div><h3>Risk &amp; distribution</h3><p>R-multiple and P&L histograms, underwater (drawdown) curve with max-drawdown callout, win/loss streaks and best/worst days.</p></div>
+      <div class="card"><div class="ico">💸</div><h3>True cost tracking</h3><p>Commissions, ECN/route fees and short-locate fees subtract into a real net P&L. A "cost of doing business" card shows gross → net and where the money goes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AI ================= -->
+<section id="ai">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker">Local AI</div>
+      <h2>An AI coach that runs on <em style="font-style:normal;color:var(--profit)">your</em> GPU</h2>
+      <p class="lead">ChartLog ships a built-in local runtime (llama.cpp) with a guided setup wizard — download a vision model once and every AI feature works fully offline. Already run LM Studio or Ollama? ChartLog auto-detects them. Prefer a cloud model? Bring your own API key. Your choice, per feature.</p>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>✨ Vision extraction</h3>
+        <p>The model reads each screenshot — ticker, side, entry, exit, size, timeframe — into a review-gated suggestion. Accept the tags or create a pre-filled draft trade in one click. AI suggests; you confirm. It never auto-commits.</p>
+        <div class="shot"><div class="body ph" data-file="assets/shots/vision-extract.png">
+          <img src="assets/shots/vision-extract.png" alt="AI vision extraction review: fields read from a chart screenshot with confidence bar" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" /></div></div>
+      </div>
+      <div class="card">
+        <h3>💬 Chat with your journal</h3>
+        <p>"Where's my edge?" The assistant queries your real stats and trades through tools — the numbers it quotes are the same ones the dashboard renders. It can even look at your screenshots mid-conversation. Conversations are saved locally.</p>
+        <div class="shot"><div class="body ph" data-file="assets/shots/ai-chat.png">
+          <img src="assets/shots/ai-chat.png" alt="AI chat about the journal with tool-call activity chips" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" /></div></div>
+      </div>
+      <div class="card">
+        <h3>📝 AI daily &amp; weekly reviews</h3>
+        <p>One click writes a structured review of any day or week — what worked, what broke, rule adherence, one focus for tomorrow — plus a morning digest that carries yesterday's lesson into today's plan. Edit, regenerate, keep the history.</p>
+        <div class="shot"><div class="body ph" data-file="assets/shots/ai-review.png">
+          <img src="assets/shots/ai-review.png" alt="AI-generated weekly review with sections and history sidebar" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" /></div></div>
+      </div>
+      <div class="card">
+        <h3>🧠 Edge coach &amp; auto-classification</h3>
+        <p>Insight cards mine your stats for the biggest gaps — best setup, costliest mistake, rules-broken bleed — and the coach narrates patterns found in your own trade notes. A "suggest from chart" button classifies setups against your taxonomy.</p>
+        <div class="shot"><div class="body ph" data-file="assets/shots/coach.png">
+          <img src="assets/shots/coach.png" alt="Insight cards and AI coach panel on the dashboard" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" /></div></div>
+      </div>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="card"><div class="ico">🖥️</div><h3>Built-in model manager</h3><p>Hardware scan recommends a model tier for your VRAM (4B → 27B). Verified, resumable downloads; start/stop the local server with one click or auto-start with the app.</p></div>
+      <div class="card"><div class="ico">📦</div><h3>Bring your own GGUF</h3><p>Models you already have (LM Studio folders are auto-scanned) run on ChartLog's built-in runtime — vision models get paired with their projector automatically.</p></div>
+      <div class="card"><div class="ico">🔐</div><h3>Private by design</h3><p>Local models mean nothing leaves your machine. Cloud is opt-in per feature, keys live in Windows Credential Manager, and cloud batch jobs always ask before uploading.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COACHING / PROCESS ================= -->
+<section class="alt" id="coaching">
+  <div class="wrap split flip">
+    <div class="copy">
+      <div class="kicker">Process</div>
+      <h2>Journaling that changes behavior, not just records it</h2>
+      <p class="lead">The point isn't the log — it's the next trade. ChartLog builds review into the workflow and measures whether following your rules actually pays.</p>
+      <ul class="feat">
+        <li><span class="tick">✓</span><span><b>Weekly review queue</b> — unreviewed trades slide in one at a time with their charts; mark reviewed and the next appears.</span></li>
+        <li><span class="tick">✓</span><span><b>Trade flashcards</b> — spaced-repetition cards show the chart first: what happened next? Reveal, grade, and your best lessons come back right before you'd forget them.</span></li>
+        <li><span class="tick">✓</span><span><b>Trading rules checklist</b> — tick kept/broken per trade, then see the followed-vs-broken P&L gap in dollars.</span></li>
+        <li><span class="tick">✓</span><span><b>Goals &amp; targets</b> — daily, weekly and monthly goals on P&L, trade count or win rate, with live progress tiles and calendar dots.</span></li>
+        <li><span class="tick">✓</span><span><b>Mistake taxonomy</b> — a managed set of mistake tags with a "what each mistake costs you" table.</span></li>
+      </ul>
+    </div>
+    <div class="media">
+      <div class="shot" style="margin-bottom:18px">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body ph" data-file="assets/shots/rules-goals.png">
+          <img src="assets/shots/rules-goals.png" alt="Rules & Goals: checklist, goal progress and mistake taxonomy" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+        </div>
+      </div>
+      <div class="shot">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body ph" data-file="assets/shots/flashcards.png">
+          <img src="assets/shots/flashcards.png" alt="Trade flashcard: chart-first spaced repetition review" onerror="this.remove()" onload="this.parentElement.classList.remove('ph')" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= POWER / POLISH ================= -->
+<section id="power">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker">Fast &amp; yours</div>
+      <h2>Built like a tool, not a website</h2>
+      <p class="lead">ChartLog is a native desktop app (Tauri + Rust + SQLite). It opens instantly, works offline, and everything has a keyboard shortcut.</p>
+    </div>
+    <div class="grid cols-3">
+      <div class="card"><div class="ico">⌘</div><h3>Command palette</h3><p><span class="kbd">Ctrl+K</span> jumps anywhere — pages, tickers, trades, bundles, actions — with fuzzy search. <span class="kbd">g</span>-chords, <span class="kbd">/</span> to search, <span class="kbd">?</span> for the cheatsheet.</p></div>
+      <div class="card"><div class="ico">🎨</div><h3>Your look</h3><p>Dark, dim or light mode; emerald, teal or cyan accents; compact density and font-size options. Green and red are reserved for P&L — always.</p></div>
+      <div class="card"><div class="ico">💾</div><h3>Backup &amp; restore</h3><p>One-click .zip backup of the entire journal (database + images) and full restore. Your data is a SQLite file on your disk — no lock-in, ever.</p></div>
+      <div class="card"><div class="ico">🧹</div><h3>Data hygiene</h3><p>Merge-aware renames for tickers, tags and setups; usage counts; an integrity checker that finds missing or orphaned image files.</p></div>
+      <div class="card"><div class="ico">🚀</div><h3>Guided onboarding</h3><p>A five-step tour with optional sample data gets you journaling in two minutes. A guided AI setup wizard handles the model download end-to-end.</p></div>
+      <div class="card"><div class="ico">📤</div><h3>CSV export</h3><p>Everything you put in comes back out — full trade export including momentum fields, costs and net P&L.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FULL FEATURE LIST ================= -->
+<section class="alt" id="features">
+  <div class="wrap">
+    <div class="center">
+      <div class="kicker">The complete list</div>
+      <h2>Every feature in ChartLog</h2>
+    </div>
+    <div class="featlist">
+      <span class="grp">Capture</span>
+      <div>Clipboard paste capture (Ctrl+V)</div>
+      <div>Global capture hotkey (Ctrl+Alt+J), works while other apps focus</div>
+      <div>Drag &amp; drop image / folder import</div>
+      <div>Watch-folder auto-import</div>
+      <div>Untagged Inbox with live count badge</div>
+      <div>Auto ticker detection from platform window title</div>
+      <div>Inline quick-tag (ticker) on any screenshot</div>
+      <div>Auto AI analysis of new captures (optional)</div>
+
+      <span class="grp">Trades &amp; journal</span>
+      <div>Trades with entry/exit, size, auto P&L, R-multiple</div>
+      <div>Setups, tags, mistakes, notes, draft/complete status</div>
+      <div>Momentum context: float, market cap, % gain, volume, country, cycle</div>
+      <div>Screenshot gallery per trade with cover image + timeframe tags</div>
+      <div>Journal grouped by day / week / month with daily P&L</div>
+      <div>Powerful filters: search, ticker, setup, status, date range, tags</div>
+      <div>Saved filter presets + date-range presets</div>
+      <div>Full-screen lightbox with keyboard nav + filmstrip</div>
+
+      <span class="grp">Table &amp; bulk work</span>
+      <div>Sortable spreadsheet view with inline editing</div>
+      <div>Bulk actions: tag, cycle, status, mark reviewed, delete</div>
+      <div>Column show/hide + pagination</div>
+      <div>Keyboard row navigation (j/k, Enter, x)</div>
+      <div>CSV export with costs and net P&L</div>
+
+      <span class="grp">Import</span>
+      <div>DAS Trader fills import (built-in preset)</div>
+      <div>DAS Tickets import with commissions + ECN fees</div>
+      <div>Tradervue / closed-trade CSV layout auto-detection</div>
+      <div>Custom column mapping with saved presets</div>
+      <div>Preview before commit, duplicate-proof re-imports</div>
+      <div>Round-turn aggregation across scale-ins and flips</div>
+
+      <span class="grp">Analytics</span>
+      <div>Stat cards with period-over-period deltas</div>
+      <div>Equity curve with drawdown overlay + range presets</div>
+      <div>P&L by ticker and by setup</div>
+      <div>Bucket analysis: cycle, cap, float, % gain, country, side, weekday, time of day</div>
+      <div>R-multiple &amp; P&L histograms, underwater curve</div>
+      <div>Streaks, discipline tiles, over-trading detection</div>
+      <div>Setup scorecard &amp; per-rule performance tables</div>
+      <div>Reports: day/time, win-vs-loss days, drawdowns, compare, tag breakdown</div>
+      <div>P&L calendar heatmap with month stats</div>
+      <div>Commission / ECN / locate-fee tracking → true net P&L</div>
+      <div>Cost-of-doing-business breakdown card</div>
+
+      <span class="grp">AI (local-first)</span>
+      <div>Vision extraction: ticker, side, prices, size, timeframe from screenshots</div>
+      <div>Review-gated accept / create-draft-trade flow</div>
+      <div>Chat with your journal (real stats via tools, saved conversations)</div>
+      <div>AI daily &amp; weekly reviews + morning digest</div>
+      <div>Edge insight cards + AI coach narration</div>
+      <div>Setup auto-classification from the chart</div>
+      <div>Built-in llama.cpp runtime + model manager (VRAM-tiered)</div>
+      <div>Bring-your-own GGUF, LM Studio / Ollama auto-detect</div>
+      <div>Optional cloud providers with your own API key</div>
+      <div>Per-feature local/cloud routing + connection &amp; vision tests</div>
+
+      <span class="grp">Coaching &amp; review</span>
+      <div>Weekly review queue for unreviewed trades</div>
+      <div>Spaced-repetition trade flashcards</div>
+      <div>Trading rules checklist per trade</div>
+      <div>Followed-vs-broken rule P&L analytics</div>
+      <div>Daily / weekly / monthly goals with progress tiles</div>
+      <div>Goal-hit dots on the calendar</div>
+      <div>Mistake taxonomy with cost-per-mistake table</div>
+
+      <span class="grp">Organize &amp; plan</span>
+      <div>Bundles: multi-timeframe chart stacks with drag reorder</div>
+      <div>Ideas: track theses on tickers you didn't trade</div>
+      <div>Daily / weekly watchlists with notes</div>
+      <div>Themes: named ticker groups</div>
+
+      <span class="grp">App</span>
+      <div>Command palette (Ctrl+K) + full keyboard shortcuts</div>
+      <div>Dark / dim / light themes, 3 accents, density &amp; font size</div>
+      <div>Guided onboarding with sample data</div>
+      <div>Zip backup &amp; restore (database + images)</div>
+      <div>Data manager: merge-aware renames, usage counts</div>
+      <div>Integrity check for missing/orphaned files</div>
+      <div>Native Windows app (Tauri + Rust + SQLite), fully offline</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section id="download">
+  <div class="wrap">
+    <div class="dl-box">
+      <div class="kicker">Get ChartLog</div>
+      <h2>Your journal. Your machine. Your edge.</h2>
+      <p class="lead" style="margin: 0 auto 8px;">Free download for Windows. Installs in seconds, no account required.</p>
+      <div class="cta-row" style="margin-top: 26px;">
+        <!-- TODO: point href at your installer (e.g. GitHub Releases ChartLog_0.1.0_x64-setup.exe) -->
+        <a class="btn btn-primary btn-lg" href="ChartLog-Setup.exe">⬇&nbsp; Download ChartLog for Windows</a>
+      </div>
+      <div class="cta-note" style="margin-top:10px">Version 0.1 · ~15 MB installer</div>
+      <div class="req">
+        <span><b>Windows 10 / 11</b>64-bit</span>
+        <span><b>Works offline</b>No account or internet needed</span>
+        <span><b>Local AI (optional)</b>NVIDIA/AMD GPU · 4–24 GB VRAM tiers</span>
+        <span><b>Cloud AI (optional)</b>Bring your own API key</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="brand" style="font-size:15px">
+      <span class="logo" style="width:28px;height:28px;border-radius:8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:15px;height:15px"><path d="M9 5v14M9 8H7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2M15 3v18M15 6h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2"/></svg>
+      </span>
+      ChartLog — Trade. Review. Improve.
+    </div>
+    <div>Local-first trading journal for Windows. Your data stays yours.</div>
+  </div>
+</footer>
+
+</body>
+</html>

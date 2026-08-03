@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------
+   ChartLog design tokens.
+   Green and red are reserved for P&L — everything else is neutral.
+   --------------------------------------------------------------- */
+@theme {
+  --color-bg: #0b1120;
+  --color-bg-2: #0f172a;
+  --color-card: #111c31;
+  --color-card-2: #16233c;
+  --color-line: #22314e;
+  --color-ink: #e6edf7;
+  --color-dim: #c3d0e4;
+  --color-muted: #94a6c0;
+  --color-brand: #059669;
+  --color-brand-2: #047857;
+  --color-profit: #34d399;
+  --color-loss: #f87171;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif;
+  --font-mono: Consolas, "SF Mono", Menlo, monospace;
+
+  --radius-frame: 14px;
+
+  --shadow-frame: 0 24px 60px rgb(0 0 0 / 0.45);
+  --shadow-brand: 0 4px 18px rgb(5 150 105 / 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* sticky nav height + breathing room for #anchor jumps */
+  scroll-padding-top: 96px;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Diagonal hatch used by the screenshot placeholder slots. */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 22px,
+    rgb(255 255 255 / 0.018) 22px 44px
+  );
+}
