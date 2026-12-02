@@ -19,7 +19,7 @@ const questions = [
   },
   {
     q: 'What if I leave BullBearz?',
-    a: 'ChartLog keeps working. There is no licence check and the app never phones home — your membership gets you the download, not permission to run it. Your journal is a SQLite file on your own disk and it stays yours whatever happens to your membership.',
+    a: 'ChartLog keeps working. There is no licence check — your membership gets you the download, not permission to run it. The app sends nothing about you anywhere; the only thing it fetches from us is a tiny version file once a day to tell you when an update is out, and you can switch that off. Your journal is a SQLite file on your own disk and it stays yours whatever happens to your membership.',
   },
   {
     q: 'Why is it not sold on its own?',
