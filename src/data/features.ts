@@ -1,13 +1,25 @@
 /** The exhaustive "every feature" list at the bottom of the page. */
 export const featureGroups: Array<{ group: string; items: Array<string> }> = [
   {
+    group: 'Pre-market brief',
+    items: [
+      'Indices, VIX, 10Y yield, dollar, gold, oil & bitcoin at a glance',
+      'Sector ETFs ranked against SPY (1D / 5D / 1M)',
+      'Movers & gappers ranked by pre-market gap, plus your scanner tickers',
+      "This week's earnings (before open / after close)",
+      'FDA decision dates and reverse splits',
+      'US economic releases with times in ET',
+      "Today's watchlist, daily goals and focus rules beside the market",
+    ],
+  },
+  {
     group: 'Capture',
     items: [
       'Clipboard paste capture (Ctrl+V)',
       'Global capture hotkey (Ctrl+Alt+J), works while other apps focus',
       'Drag & drop image / folder import',
       'Watch-folder auto-import',
-      'Untagged Inbox with live count badge',
+      'Untagged tray with live count badge',
       'Auto ticker detection from platform window title',
       'Inline quick-tag (ticker) on any screenshot',
       'Auto AI analysis of new captures (optional)',
@@ -68,7 +80,7 @@ export const featureGroups: Array<{ group: string; items: Array<string> }> = [
     items: [
       'Vision extraction: ticker, side, prices, size, timeframe from screenshots',
       'Review-gated accept / create-draft-trade flow',
-      'Chat with your journal (real stats via tools, saved conversations)',
+      'Ask AI side panel on every screen (real stats via tools, saved conversations)',
       'AI daily & weekly reviews + morning digest',
       'Edge insight cards + AI coach narration',
       'Setup auto-classification from the chart',
@@ -108,7 +120,7 @@ export const featureGroups: Array<{ group: string; items: Array<string> }> = [
       'Zip backup & restore (database + images)',
       'Data manager: merge-aware renames, usage counts',
       'Integrity check for missing/orphaned files',
-      'Native Windows app (Tauri + Rust + SQLite), fully offline',
+      'Native Windows app (Tauri + Rust + SQLite); journal and local AI work offline',
     ],
   },
 ]

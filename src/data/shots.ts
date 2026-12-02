@@ -1,10 +1,9 @@
 /**
  * Every screenshot slot on the landing page.
  *
- * Drop a PNG named `<id>.png` into `src/assets/shots/` and the slot fills itself.
- * Until then the frame renders a labeled placeholder. Rendered at 1600x1000 (16:10).
- *
- * Image-generation prompts for each id live in PROMPTS.md.
+ * These are captures of the REAL app (0.2 UI), taken from the app's browser
+ * harness with fully synthetic demo data: `npm run capture` (see
+ * scripts/capture-app.mjs). A slot with no file renders a labeled placeholder.
  */
 export type Shot = {
   /** Filename stem. The file must be `src/assets/shots/<id>.png`. */
@@ -16,70 +15,55 @@ export type Shot = {
 }
 
 export const shots = {
-  hero: {
-    id: 'hero-dashboard',
-    label: 'Dashboard',
-    alt: 'ChartLog dashboard: stat cards, equity curve with drawdown overlay, P&L by ticker and setup',
+  today: {
+    id: 'today',
+    label: 'Today',
+    alt: 'ChartLog Today page: market tiles, sector leadership, movers and gappers, economic events and the trading plan',
   },
-  inbox: {
-    id: 'inbox',
-    label: 'Capture inbox',
-    alt: 'ChartLog inbox: captured chart screenshots with ticker tags and AI extraction chips',
+  catalysts: {
+    id: 'today-catalysts',
+    label: "This week's catalysts",
+    alt: "This week's catalysts: earnings by day with before-open and after-close labels",
+  },
+  economic: {
+    id: 'today-economic',
+    label: 'Economic events',
+    alt: 'Economic events with release times in ET and impact markers',
+  },
+  sectors: {
+    id: 'today-sectors',
+    label: 'Sector leadership',
+    alt: 'Sector ETFs ranked by performance against SPY',
+  },
+  movers: {
+    id: 'today-movers',
+    label: 'Movers & gappers',
+    alt: 'Movers and gappers ranked by pre-market gap with volume and float',
+  },
+  plan: {
+    id: 'today-plan',
+    label: 'My plan',
+    alt: "Today's watchlist, daily goal progress and focus rules",
+  },
+  untagged: {
+    id: 'today-untagged',
+    label: 'Untagged screenshots',
+    alt: 'Three captured chart screenshots waiting to be tagged',
   },
   journal: {
     id: 'journal',
     label: 'Journal',
-    alt: 'ChartLog journal: trade cards grouped by day with daily P&L totals',
+    alt: 'ChartLog journal: trades grouped by day with chart thumbnails, entry and exit, and net P&L',
   },
-  calendar: {
-    id: 'calendar',
-    label: 'P&L calendar',
-    alt: 'ChartLog P&L calendar heatmap with monthly stats and goal dots',
+  insights: {
+    id: 'insights',
+    label: 'Insights',
+    alt: 'Insights overview: net P&L, win rate, profit factor and the equity curve',
   },
-  import: {
-    id: 'import',
-    label: 'Import wizard',
-    alt: 'ChartLog CSV import wizard: column mapping and preview of trades to be created',
-  },
-  performance: {
-    id: 'dashboard-performance',
-    label: 'Performance buckets',
-    alt: 'Dashboard performance tab: P&L bucketed by market cap with a breakdown table',
-  },
-  reports: {
-    id: 'reports',
-    label: 'Reports',
-    alt: 'ChartLog reports: P&L by day of week and time of day with per-bucket stats',
-  },
-  vision: {
-    id: 'vision-extract',
-    label: 'Vision extraction',
-    alt: 'AI vision extraction review: fields read from a chart screenshot with a confidence bar',
-  },
-  chat: {
-    id: 'ai-chat',
-    label: 'AI chat',
-    alt: 'AI chat about the journal with tool-call activity chips and a stats table',
-  },
-  review: {
-    id: 'ai-review',
-    label: 'AI review',
-    alt: 'AI-generated weekly review with sections and a saved-review history sidebar',
-  },
-  coach: {
-    id: 'coach',
-    label: 'Edge coach',
-    alt: 'Edge insight cards and the AI coach panel on the dashboard',
-  },
-  rules: {
-    id: 'rules-goals',
-    label: 'Rules & Goals',
-    alt: 'Rules & Goals: rule checklist, goal progress bars and mistake taxonomy',
-  },
-  flashcards: {
-    id: 'flashcards',
-    label: 'Flashcards',
-    alt: 'Trade flashcard: chart-first spaced-repetition review with grade buttons',
+  playbook: {
+    id: 'playbook',
+    label: 'Playbook',
+    alt: 'Playbook: trading rules with adherence and cost of breaking them, plus goal progress',
   },
 } as const satisfies Record<string, Shot>
 

@@ -15,6 +15,8 @@ type ShotProps = {
   className?: string
   /** Load eagerly — only for the hero, which is above the fold. */
   priority?: boolean
+  /** Keep the image's own aspect ratio (single-card captures) instead of 16:10. */
+  natural?: boolean
 }
 
 /**
@@ -31,6 +33,7 @@ export function Shot({
   interactive = false,
   className,
   priority = false,
+  natural = false,
 }: ShotProps) {
   const src = shotUrl(shot.id)
   const [loaded, setLoaded] = useState(false)
@@ -54,7 +57,7 @@ export function Shot({
         </div>
       )}
 
-      <div className="relative aspect-[16/10] bg-bg-2">
+      <div className={['relative bg-bg-2', natural ? 'min-h-24' : 'aspect-[16/10]'].join(' ')}>
         {!loaded && (
           <div
             className="hatch absolute inset-0 grid place-items-center px-4 text-center"
@@ -75,8 +78,8 @@ export function Shot({
           <img
             src={src}
             alt={shot.alt}
-            width={1600}
-            height={1000}
+            width={natural ? undefined : 1600}
+            height={natural ? undefined : 1000}
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
             decoding="async"
@@ -87,7 +90,9 @@ export function Shot({
             }}
             onLoad={() => setLoaded(true)}
             className={[
-              'size-full object-cover object-top transition-opacity duration-500',
+              natural
+                ? 'block h-auto w-full transition-opacity duration-500'
+                : 'size-full object-cover object-top transition-opacity duration-500',
               loaded ? 'opacity-100' : 'opacity-0',
             ].join(' ')}
           />

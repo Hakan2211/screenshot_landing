@@ -1,110 +1,70 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
-import { Button, WifiOff, Wrap } from '#/components/ui/primitives'
+import { Button, Wrap } from '#/components/ui/primitives'
 import { Shot } from '#/components/ui/Shot'
-import { EASE_OUT } from '#/components/motion/Reveal'
 import { shots } from '#/data/shots'
+import { JOIN_URL, MEMBER_DOWNLOAD_URL } from '#/data/links'
 
+/**
+ * One promise, one honest CTA, and the product, visible without scrolling.
+ *
+ * Nothing here starts at opacity 0: the page is prerendered, so an entrance
+ * animation would ship an invisible hero until the JavaScript arrives. The only
+ * motion is the screenshot settling from a slight tilt as you scroll.
+ */
 export function Hero() {
   const reduced = useReducedMotion()
   const frameRef = useRef<HTMLDivElement>(null)
-
-  // The hero screenshot settles from a slight backward tilt as you scroll past it.
-  const { scrollYProgress } = useScroll({
-    target: frameRef,
-    offset: ['start end', 'end start'],
-  })
-  const rotateX = useTransform(scrollYProgress, [0, 0.35], [7, 0])
-  const scale = useTransform(scrollYProgress, [0, 0.35], [0.96, 1])
-
-  const rise = {
-    hidden: { opacity: 0, y: 24 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
-  }
+  const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] })
+  const rotateX = useTransform(scrollYProgress, [0, 0.3], [6, 0])
 
   return (
-    <section id="top" className="relative overflow-hidden pb-10 pt-24 text-center">
-      {/* ambient glow */}
-      <motion.div
+    <section id="top" className="relative overflow-hidden pt-20 md:pt-24">
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[-20%] -top-[40%] h-[130%]"
+        className="pointer-events-none absolute inset-x-0 top-[38%] h-[70%]"
         style={{
           background:
-            'radial-gradient(600px 300px at 50% 30%, rgba(5,150,105,0.16), transparent 70%), radial-gradient(900px 500px at 80% 36%, rgba(56,189,248,0.06), transparent 70%)',
+            'radial-gradient(700px 320px at 50% 30%, rgba(5,150,105,0.18), transparent 70%)',
         }}
-        animate={reduced ? undefined : { opacity: [0.75, 1, 0.75] }}
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      <Wrap className="relative">
-        <motion.div
-          initial={reduced ? false : 'hidden'}
-          animate="show"
-          variants={{ show: { transition: { staggerChildren: 0.09 } } }}
+      <Wrap className="relative text-center">
+        <a
+          href="#before-the-bell"
+          className="mb-7 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/[0.08] px-3.5 py-1.5 text-[13px] font-semibold text-profit transition-colors hover:bg-brand/15"
         >
-          <motion.div variants={rise} className="mb-6">
-            {/* Two-part badge: the claim earns its place by being falsifiable. */}
-            <span className="inline-flex items-center overflow-hidden rounded-full border border-brand/35 bg-brand/[0.08] text-[13px] font-semibold">
-              <span className="flex items-center gap-1.5 self-stretch bg-brand/20 py-1.5 pl-3 pr-3 text-profit">
-                <WifiOff className="size-3.5" />
-                Offline
-              </span>
-              <span className="py-1.5 pl-3 pr-4 text-dim">
-                Works with the wifi off. <span className="text-profit">Even the AI.</span>
-              </span>
-            </span>
-          </motion.div>
+          New in 0.2 · Pre-market brief <span aria-hidden="true">→</span>
+        </a>
 
-          <motion.h1
-            variants={rise}
-            className="mx-auto mb-5 max-w-[960px] text-balance text-[clamp(34px,5.2vw,56px)] font-extrabold leading-[1.08] tracking-[-0.03em]"
-          >
-            The screenshot-first trading journal
-            <br className="hidden md:block" />{' '}
-            <span className="text-profit">with an AI coach on your own GPU</span>
-          </motion.h1>
+        <h1 className="mx-auto max-w-[900px] text-balance text-[clamp(38px,6vw,68px)] font-extrabold leading-[1.04] tracking-[-0.035em]">
+          Your whole trading day,
+          <br className="hidden sm:block" /> in one journal.
+        </h1>
 
-          <motion.p
-            variants={rise}
-            className="mx-auto mb-8 max-w-[640px] text-[19px] text-muted"
-          >
-            One keystroke saves the chart while the trade is still live. Tag it after
-            the close, import your broker fills, and let ChartLog show you exactly where
-            your edge is and where it leaks.
-          </motion.p>
+        <p className="mx-auto mt-6 max-w-[620px] text-[18px] leading-relaxed text-dim">
+          A pre-market brief before the bell. One-keystroke capture during the session.
+          An AI coach on your own GPU after the close.
+        </p>
 
-          <motion.div
-            variants={rise}
-            className="mb-3.5 flex flex-wrap justify-center gap-3.5"
-          >
-            <Button href="#download" size="lg">
-              ⬇ Download for Windows
-            </Button>
-            <Button href="#features" size="lg" variant="ghost">
-              See every feature
-            </Button>
-          </motion.div>
-
-          <motion.p variants={rise} className="text-[13px] text-muted">
-            Included with BullBearz · Windows 10/11 · No cloud, no telemetry.{' '}
-            <b className="text-ink">Optional</b> local AI runs on your GPU.
-          </motion.p>
-        </motion.div>
-
-        <div
-          ref={frameRef}
-          className="mx-auto mt-13 max-w-[980px] [perspective:1400px]"
-        >
-          <motion.div
-            style={reduced ? undefined : { rotateX, scale, transformOrigin: 'center top' }}
-            initial={reduced ? false : { opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.35, ease: EASE_OUT }}
-          >
-            <Shot shot={shots.hero} elevated priority />
-          </motion.div>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <Button href={JOIN_URL} size="lg">
+            Get ChartLog with BullBearz
+          </Button>
+          <Button href={MEMBER_DOWNLOAD_URL} size="lg" variant="ghost">
+            Member? Download
+          </Button>
         </div>
+        <p className="mt-4 text-[13px] text-muted">
+          Included with BullBearz Yearly · Windows 10/11 · v0.2
+        </p>
       </Wrap>
+
+      <div ref={frameRef} className="relative mx-auto mt-14 max-w-[1240px] px-6 [perspective:1600px]">
+        <motion.div style={reduced ? undefined : { rotateX, transformOrigin: 'center top' }}>
+          <Shot shot={shots.today} elevated priority />
+        </motion.div>
+      </div>
     </section>
   )
 }

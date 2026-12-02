@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "shots": "node scripts/shots.mjs",
     "generate-routes": "tsr generate",
-    "mockups": "node scripts/render-mockups.mjs"
+    "mockups": "node scripts/render-mockups.mjs",
+    "capture": "node scripts/capture-app.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",

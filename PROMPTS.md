@@ -1,3 +1,7 @@
+> **Superseded (2026-12-02).** The 0.2 page uses captures of the real app, made with
+> `npm run capture` (scripts/capture-app.mjs). See LANDING_REDESIGN.md. The specs below
+> describe the retired 0.1 screenshots and are kept for history.
+
 # ChartLog landing page — screenshot specs
 
 > **All 13 screenshots are built and delivered.** They're rendered as real HTML

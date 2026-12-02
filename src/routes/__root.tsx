@@ -5,9 +5,9 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import appCss from '../styles.css?url'
 import { shotUrl } from '#/data/shotFiles'
 
-const TITLE = 'ChartLog · Screenshot-first trading journal with a local AI coach'
+const TITLE = 'ChartLog · Your whole trading day, in one journal'
 const DESCRIPTION =
-  'ChartLog is a Windows trading journal for day traders. Capture chart screenshots in one keystroke, import your broker CSVs, find your edge with deep analytics, and get coached by an AI that runs 100% on your own machine.'
+  'A trading journal for momentum day traders on Windows: a pre-market brief before the bell, one-keystroke chart capture during the session, and an AI coach on your own GPU after the close.'
 
 /**
  * Set VITE_SITE_URL (e.g. https://chartlog.app) at build time, because social crawlers
@@ -19,12 +19,12 @@ const absolute = (path: string) =>
   SITE_URL && path.startsWith('/') ? SITE_URL + path : path
 
 // Social preview uses the hero shot once it has been delivered.
-const ogImage = shotUrl('hero-dashboard')
+const ogImage = shotUrl('today')
 const socialMeta = ogImage
   ? [
       { property: 'og:image', content: absolute(ogImage) },
-      { property: 'og:image:width', content: '1600' },
-      { property: 'og:image:height', content: '1000' },
+      { property: 'og:image:width', content: '3200' },
+      { property: 'og:image:height', content: '2000' },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:image', content: absolute(ogImage) },
     ]
